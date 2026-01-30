@@ -1,65 +1,117 @@
-import Image from "next/image";
+"use client";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { DollarSign, Users, ShoppingBag, TrendingUp, ArrowUpRight } from "lucide-react";
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { useState, useEffect } from "react";
 
-export default function Home() {
+const data = [
+  { name: 'Mon', uv: 4000, pv: 2400, amt: 2400 },
+  { name: 'Tue', uv: 3000, pv: 1398, amt: 2210 },
+  { name: 'Wed', uv: 2000, pv: 9800, amt: 2290 },
+  { name: 'Thu', uv: 2780, pv: 3908, amt: 2000 },
+  { name: 'Fri', uv: 1890, pv: 4800, amt: 2181 },
+  { name: 'Sat', uv: 2390, pv: 3800, amt: 2500 },
+  { name: 'Sun', uv: 3490, pv: 4300, amt: 2100 },
+];
+
+const stats = [
+  { label: "Total Revenue", value: "$45,231.89", change: "+20.1%", icon: DollarSign, trend: "up" },
+  { label: "Active Users", value: "+2350", change: "+180.1%", icon: Users, trend: "up" },
+  { label: "Sales", value: "+12,234", change: "+19%", icon: ShoppingBag, trend: "up" },
+  { label: "Active Now", value: "+573", change: "+201 since last hour", icon: TrendingUp, trend: "up" },
+];
+
+export default function Dashboard() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="space-y-8">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {stats.map((stat, i) => (
+          <Card key={i} className="bg-card hover:bg-card/80 transition-colors">
+            <div className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <h3 className="text-sm font-medium text-muted-foreground">{stat.label}</h3>
+              <stat.icon className="text-primary h-4 w-4" />
+            </div>
+            <div>
+              <div className="text-2xl font-bold">{stat.value}</div>
+              <p className="text-xs text-muted-foreground mt-1 flex items-center">
+                <span className="text-green-500 flex items-center mr-1">
+                  {stat.change} <ArrowUpRight size={12} />
+                </span>
+                from last month
+              </p>
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-7">
+        <Card className="col-span-4 pl-0">
+          <div className="px-6 mb-4">
+            <h3 className="font-semibold text-lg">Revenue Overview</h3>
+          </div>
+          <div className="h-[300px] w-full min-h-[300px]">
+            {/* Charts must be client-side only to avoid hydration mismatches */}
+            <ChartWrapper>
+              <AreaChart data={data}>
+                <defs>
+                  <linearGradient id="colorUv" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <XAxis dataKey="name" stroke="#6b7280" fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis stroke="#6b7280" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}`} />
+                <Tooltip
+                  contentStyle={{ backgroundColor: '#111520', border: '1px solid #1f2937', borderRadius: '8px' }}
+                  itemStyle={{ color: '#fff' }}
+                />
+                <Area type="monotone" dataKey="uv" stroke="#3B82F6" strokeWidth={2} fillOpacity={1} fill="url(#colorUv)" />
+              </AreaChart>
+            </ChartWrapper>
+          </div>
+        </Card>
+
+        <Card className="col-span-3">
+          <div className="mb-4">
+            <h3 className="font-semibold text-lg">Recent Sales</h3>
+            <p className="text-sm text-muted-foreground">You made 265 sales this month.</p>
+          </div>
+
+          <div className="space-y-6">
+            {[1, 2, 3, 4, 5].map((_, i) => (
+              <div key={i} className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="h-9 w-9 rounded-full bg-accent flex items-center justify-center">
+                    <div className="h-full w-full rounded-full bg-gradient-to-tr from-primary/20 to-secondary/20" />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium leading-none text-white">Olivia Martin</p>
+                    <p className="text-xs text-muted-foreground">olivia.martin@email.com</p>
+                  </div>
+                </div>
+                <div className="font-medium text-white">+$1,999.00</div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
     </div>
+  );
+}
+
+function ChartWrapper({ children }) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return <div className="h-full w-full bg-accent/3 animate-pulse rounded-lg" />;
+
+  return (
+    <ResponsiveContainer width="100%" height="100%">
+      {children}
+    </ResponsiveContainer>
   );
 }
